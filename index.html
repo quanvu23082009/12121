@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Những bông hoa hướng dương tươi đẹp gửi đến cô Ngọc Anh - 12b32527.com</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         body {
@@ -131,16 +132,21 @@
 
     <main class="max-w-7xl mx-auto px-4 mt-8 space-y-10">
 
-        <!-- Khu vực 2 tấm ảnh trên cùng (Chỉ Admin mới sửa & canh chỉnh khung ảnh) -->
+        <!-- Khu vực 2 tấm ảnh trên cùng (Chỉ Admin mới sửa & canh chỉnh khung ảnh, đồng bộ Realtime) -->
         <section class="glass-card rounded-3xl p-6">
             <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
                 <div>
                     <h2 class="text-lg font-bold text-blue-600">Khoảnh khắc kỷ niệm</h2>
-                    <p id="imageStatusText" class="text-xs text-slate-400">Đăng nhập Admin để thay đổi và canh chỉnh 2 bức ảnh</p>
+                    <p id="imageStatusText" class="text-xs text-slate-400">Đăng nhập Admin để thay đổi và canh chỉnh 2 bức ảnh (đồng bộ thời gian thực)</p>
                 </div>
-                <span id="adminBadge" class="hidden text-xs bg-pink-100 text-pink-600 px-3 py-1 rounded-full font-bold">
-                    Chế độ Admin: Đã bật
-                </span>
+                <div class="flex items-center gap-2">
+                    <span id="realtimeImgBadge" class="text-[11px] bg-blue-50 text-blue-500 px-2.5 py-1 rounded-full font-semibold">
+                        Realtime: Đang kết nối...
+                    </span>
+                    <span id="adminBadge" class="hidden text-xs bg-pink-100 text-pink-600 px-3 py-1 rounded-full font-bold">
+                        Chế độ Admin: Đã bật
+                    </span>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -378,7 +384,7 @@
 
     <script>
         // ============================================================
-        // CẤU HÌNH SUPABASE
+        // CẤU HÌNH SUPABASE & REALTIME
         // ============================================================
         const SUPABASE_REST_URL = "https://sfwfwwyiylxdmhenfszu.supabase.co/rest/v1";
         const SUPABASE_PROJECT_URL = "https://sfwfwwyiylxdmhenfszu.supabase.co";
@@ -386,11 +392,19 @@
         const STORAGE_BUCKET = "flowers-media";
         const ADMIN_PASS = "12b32527";
 
+        const supabaseClient = (window.supabase && typeof window.supabase.createClient === "function")
+            ? window.supabase.createClient(SUPABASE_PROJECT_URL, SUPABASE_ANON_KEY, {
+                realtime: { params: { eventsPerSecond: 20 } }
+            })
+            : null;
+
         let isAdmin = false;
         let allItems = [];
         let playedIds = JSON.parse(localStorage.getItem("playedIds_12b3")) || [];
         let currentRotation = 0;
         let isSpinning = false;
+        let heroImagesChannel = null;
+        let cropSyncTimer = null;
 
         let imageCropState = {
             1: { scale: 100, posX: 0, posY: 0, imageUrl: null, storagePath: null },
@@ -516,6 +530,7 @@
                     loadAdminImages(),
                     loadMediaList()
                 ]);
+                initHeroImagesRealtime();
             } catch (err) {
                 console.error("Lỗi khởi tạo Supabase:", err);
                 document.getElementById("uploadFeedback").textContent = "Chưa kết nối được bảng Supabase (hãy chạy SQL thiết lập trước).";
@@ -523,7 +538,7 @@
         });
 
         // ============================================================
-        // PHÂN QUYỀN ADMIN & CANH CHỈNH KHUNG 2 TẤM ẢNH
+        // PHÂN QUYỀN ADMIN & CANH CHỈNH KHUNG 2 TẤM ẢNH (REALTIME)
         // ============================================================
         function toggleAdminModal() {
             if (isAdmin) {
@@ -558,12 +573,12 @@
             if (isAdmin) {
                 adminBtn.textContent = "Đăng xuất Admin";
                 adminBadge.classList.remove("hidden");
-                imgStatusText.textContent = "Đổi ảnh và dùng thanh trượt Thu phóng / Trái-Phải / Lên-Xuống để canh khung";
+                imgStatusText.textContent = "Đổi ảnh và dùng thanh trượt Thu phóng / Trái-Phải / Lên-Xuống để canh khung (đồng bộ Realtime)";
                 overlays.forEach(el => el.classList.remove("hidden"));
             } else {
                 adminBtn.textContent = "Đăng nhập Admin";
                 adminBadge.classList.add("hidden");
-                imgStatusText.textContent = "Đăng nhập Admin để thay đổi và canh chỉnh 2 bức ảnh";
+                imgStatusText.textContent = "Đăng nhập Admin để thay đổi và canh chỉnh 2 bức ảnh (đồng bộ thời gian thực)";
                 overlays.forEach(el => el.classList.add("hidden"));
             }
             renderMediaList();
@@ -592,6 +607,44 @@
             }
         }
 
+        function applyHeroRowToState(row, broadcastLive = false) {
+            if (!row || (row.id !== 1 && row.id !== 2)) return;
+            const imgNum = row.id;
+            const prev = imageCropState[imgNum];
+            const nextUrl = row.image_url || prev.imageUrl || null;
+
+            imageCropState[imgNum] = {
+                scale: typeof row.scale === "number" ? row.scale : 100,
+                posX: typeof row.pos_x === "number" ? row.pos_x : 0,
+                posY: typeof row.pos_y === "number" ? row.pos_y : 0,
+                imageUrl: nextUrl,
+                storagePath: row.storage_path !== undefined ? row.storage_path : prev.storagePath
+            };
+
+            if (nextUrl) {
+                const imgEl = document.getElementById(`heroImg${imgNum}`);
+                if (imgEl && imgEl.src !== nextUrl) {
+                    imgEl.src = nextUrl;
+                }
+            }
+            applyCropToDOM(imgNum);
+
+            if (broadcastLive && heroImagesChannel) {
+                heroImagesChannel.send({
+                    type: "broadcast",
+                    event: "hero_image_live",
+                    payload: {
+                        id: imgNum,
+                        image_url: imageCropState[imgNum].imageUrl,
+                        storage_path: imageCropState[imgNum].storagePath,
+                        scale: imageCropState[imgNum].scale,
+                        pos_x: imageCropState[imgNum].posX,
+                        pos_y: imageCropState[imgNum].posY
+                    }
+                }).catch(() => {});
+            }
+        }
+
         async function persistImageState(imgNum) {
             const state = imageCropState[imgNum];
             const imgEl = document.getElementById(`heroImg${imgNum}`);
@@ -613,6 +666,13 @@
             }
         }
 
+        function schedulePersistImageState(imgNum) {
+            if (cropSyncTimer) clearTimeout(cropSyncTimer);
+            cropSyncTimer = setTimeout(() => {
+                persistImageState(imgNum);
+            }, 160);
+        }
+
         async function onCropSliderChange(imgNum) {
             if (!isAdmin) return;
             const scale = Number(document.getElementById(`zoomSlider${imgNum}`).value);
@@ -624,7 +684,15 @@
             imageCropState[imgNum].posY = posY;
 
             applyCropToDOM(imgNum);
-            await persistImageState(imgNum);
+            applyHeroRowToState({
+                id: imgNum,
+                image_url: imageCropState[imgNum].imageUrl,
+                storage_path: imageCropState[imgNum].storagePath,
+                scale,
+                pos_x: posX,
+                pos_y: posY
+            }, true);
+            schedulePersistImageState(imgNum);
         }
 
         async function resetImageCrop(imgNum) {
@@ -633,6 +701,14 @@
             imageCropState[imgNum].posX = 0;
             imageCropState[imgNum].posY = 0;
             applyCropToDOM(imgNum);
+            applyHeroRowToState({
+                id: imgNum,
+                image_url: imageCropState[imgNum].imageUrl,
+                storage_path: imageCropState[imgNum].storagePath,
+                scale: 100,
+                pos_x: 0,
+                pos_y: 0
+            }, true);
             await persistImageState(imgNum);
         }
 
@@ -671,7 +747,15 @@
 
                 document.getElementById(`heroImg${imgNum}`).src = uploaded.publicUrl;
                 applyCropToDOM(imgNum);
-                document.getElementById("imageStatusText").textContent = `Đã lưu ảnh ${imgNum} lên Supabase! Bạn có thể canh chỉnh khung bên dưới.`;
+                applyHeroRowToState({
+                    id: imgNum,
+                    image_url: uploaded.publicUrl,
+                    storage_path: uploaded.storagePath,
+                    scale: 100,
+                    pos_x: 0,
+                    pos_y: 0
+                }, true);
+                document.getElementById("imageStatusText").textContent = `Đã cập nhật ảnh ${imgNum} theo thời gian thực!`;
             } catch (err) {
                 console.error("Lỗi lưu ảnh:", err);
                 alert("Không thể lưu ảnh: " + err.message);
@@ -683,22 +767,59 @@
 
         async function loadAdminImages() {
             const rows = await sbSelect("hero_images", "?select=*&order=id.asc");
-            rows.forEach(item => {
-                if (item && (item.id === 1 || item.id === 2)) {
-                    imageCropState[item.id] = {
-                        scale: typeof item.scale === "number" ? item.scale : 100,
-                        posX: typeof item.pos_x === "number" ? item.pos_x : 0,
-                        posY: typeof item.pos_y === "number" ? item.pos_y : 0,
-                        imageUrl: item.image_url || null,
-                        storagePath: item.storage_path || null
-                    };
-                    if (item.image_url) {
-                        const imgEl = document.getElementById(`heroImg${item.id}`);
-                        if (imgEl) imgEl.src = item.image_url;
+            rows.forEach(item => applyHeroRowToState(item, false));
+        }
+
+        function setRealtimeBadge(text, active = false) {
+            const badge = document.getElementById("realtimeImgBadge");
+            if (!badge) return;
+            badge.textContent = text;
+            badge.className = active
+                ? "text-[11px] bg-emerald-100 text-emerald-700 px-2.5 py-1 rounded-full font-semibold"
+                : "text-[11px] bg-blue-50 text-blue-500 px-2.5 py-1 rounded-full font-semibold";
+        }
+
+        function initHeroImagesRealtime() {
+            setInterval(async () => {
+                if (isAdmin) return;
+                try {
+                    await loadAdminImages();
+                } catch (_) {}
+            }, 4000);
+
+            if (!supabaseClient) {
+                setRealtimeBadge("Realtime: Polling 4s");
+                return;
+            }
+
+            heroImagesChannel = supabaseClient
+                .channel("hero-images-realtime-sync")
+                .on(
+                    "postgres_changes",
+                    { event: "*", schema: "public", table: "hero_images" },
+                    (payload) => {
+                        const row = payload.new || payload.old;
+                        if (row && !isAdmin) {
+                            applyHeroRowToState(row, false);
+                        }
                     }
-                    applyCropToDOM(item.id);
-                }
-            });
+                )
+                .on(
+                    "broadcast",
+                    { event: "hero_image_live" },
+                    ({ payload }) => {
+                        if (payload && !isAdmin) {
+                            applyHeroRowToState(payload, false);
+                        }
+                    }
+                )
+                .subscribe((status) => {
+                    if (status === "SUBSCRIBED") {
+                        setRealtimeBadge("Realtime: Đang đồng bộ", true);
+                    } else if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+                        setRealtimeBadge("Realtime: Đang tự làm mới");
+                    }
+                });
         }
 
         // ============================================================
@@ -1105,3 +1226,4 @@
     </script>
 </body>
 </html>
+```[cite: 7]
