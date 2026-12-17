@@ -5,7 +5,6 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Những bông hoa hướng dương tươi đẹp gửi đến cô Ngọc Anh - 12b32527.com</title>
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
         body {
@@ -84,12 +83,12 @@
             transform: translateY(-2px);
             box-shadow: 0 6px 15px rgba(236, 64, 122, 0.3);
         }
-        .locked-img {
+        .framed-img {
             width: 100%;
             height: 100%;
             object-fit: cover;
-            object-position: center;
-            pointer-events: none;
+            transform-origin: center center;
+            transition: transform 0.08s ease-out;
             user-select: none;
         }
         ::-webkit-scrollbar { width: 8px; }
@@ -132,7 +131,103 @@
 
     <main class="max-w-7xl mx-auto px-4 mt-8 space-y-10">
 
-        
+        <!-- Khu vực 2 tấm ảnh trên cùng (Chỉ Admin mới sửa & canh chỉnh khung ảnh) -->
+        <section class="glass-card rounded-3xl p-6">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+                <div>
+                    <h2 class="text-lg font-bold text-blue-600">Khoảnh khắc kỷ niệm</h2>
+                    <p id="imageStatusText" class="text-xs text-slate-400">Đăng nhập Admin để thay đổi và canh chỉnh 2 bức ảnh</p>
+                </div>
+                <span id="adminBadge" class="hidden text-xs bg-pink-100 text-pink-600 px-3 py-1 rounded-full font-bold">
+                    Chế độ Admin: Đã bật
+                </span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Khung & điều khiển Ảnh 1 -->
+                <div class="space-y-3">
+                    <div class="relative group rounded-2xl overflow-hidden border-2 border-pink-200 aspect-video bg-pink-50 flex items-center justify-center">
+                        <img id="heroImg1" src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=800&q=80" alt="Ảnh kỷ niệm 1" class="framed-img">
+                        <label class="admin-only hidden absolute top-3 right-3 bg-black/55 hover:bg-black/75 text-white cursor-pointer px-3.5 py-1.5 rounded-full text-xs font-bold shadow transition">
+                            Đổi ảnh 1
+                            <input id="adminImgInput1" type="file" accept="image/*" class="hidden" onchange="updateAdminImage(event, 1)">
+                        </label>
+                    </div>
+                    <div class="admin-only hidden p-3.5 rounded-2xl bg-white/80 border border-pink-200 space-y-2.5 text-xs">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-pink-600">Canh chỉnh khung ảnh 1</span>
+                            <button type="button" onclick="resetImageCrop(1)" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold transition">
+                                Đặt lại khung
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <div class="flex justify-between text-slate-600 mb-1">
+                                    <span>Thu phóng</span>
+                                    <span id="zoomVal1" class="font-bold text-pink-500">100%</span>
+                                </div>
+                                <input id="zoomSlider1" type="range" min="100" max="250" value="100" step="1" oninput="onCropSliderChange(1)" class="w-full accent-pink-500 cursor-pointer">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-slate-600 mb-1">
+                                    <span>Trái / Phải</span>
+                                    <span id="panXVal1" class="font-bold text-blue-500">0%</span>
+                                </div>
+                                <input id="panXSlider1" type="range" min="-50" max="50" value="0" step="1" oninput="onCropSliderChange(1)" class="w-full accent-blue-500 cursor-pointer">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-slate-600 mb-1">
+                                    <span>Lên / Xuống</span>
+                                    <span id="panYVal1" class="font-bold text-blue-500">0%</span>
+                                </div>
+                                <input id="panYSlider1" type="range" min="-50" max="50" value="0" step="1" oninput="onCropSliderChange(1)" class="w-full accent-blue-500 cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Khung & điều khiển Ảnh 2 -->
+                <div class="space-y-3">
+                    <div class="relative group rounded-2xl overflow-hidden border-2 border-blue-200 aspect-video bg-blue-50 flex items-center justify-center">
+                        <img id="heroImg2" src="https://images.unsplash.com/photo-1526047932273-341f2a7631f9?auto=format&fit=crop&w=800&q=80" alt="Ảnh kỷ niệm 2" class="framed-img">
+                        <label class="admin-only hidden absolute top-3 right-3 bg-black/55 hover:bg-black/75 text-white cursor-pointer px-3.5 py-1.5 rounded-full text-xs font-bold shadow transition">
+                            Đổi ảnh 2
+                            <input id="adminImgInput2" type="file" accept="image/*" class="hidden" onchange="updateAdminImage(event, 2)">
+                        </label>
+                    </div>
+                    <div class="admin-only hidden p-3.5 rounded-2xl bg-white/80 border border-blue-200 space-y-2.5 text-xs">
+                        <div class="flex items-center justify-between">
+                            <span class="font-bold text-blue-600">Canh chỉnh khung ảnh 2</span>
+                            <button type="button" onclick="resetImageCrop(2)" class="px-2.5 py-1 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold transition">
+                                Đặt lại khung
+                            </button>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                            <div>
+                                <div class="flex justify-between text-slate-600 mb-1">
+                                    <span>Thu phóng</span>
+                                    <span id="zoomVal2" class="font-bold text-pink-500">100%</span>
+                                </div>
+                                <input id="zoomSlider2" type="range" min="100" max="250" value="100" step="1" oninput="onCropSliderChange(2)" class="w-full accent-pink-500 cursor-pointer">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-slate-600 mb-1">
+                                    <span>Trái / Phải</span>
+                                    <span id="panXVal2" class="font-bold text-blue-500">0%</span>
+                                </div>
+                                <input id="panXSlider2" type="range" min="-50" max="50" value="0" step="1" oninput="onCropSliderChange(2)" class="w-full accent-blue-500 cursor-pointer">
+                            </div>
+                            <div>
+                                <div class="flex justify-between text-slate-600 mb-1">
+                                    <span>Lên / Xuống</span>
+                                    <span id="panYVal2" class="font-bold text-blue-500">0%</span>
+                                </div>
+                                <input id="panYSlider2" type="range" min="-50" max="50" value="0" step="1" oninput="onCropSliderChange(2)" class="w-full accent-blue-500 cursor-pointer">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
         </section>
 
         <!-- Form thêm file âm thanh / video -->
@@ -161,6 +256,19 @@
                 </div>
             </form>
         </section>
+
+        <!-- Khu vực Lưu trữ file + Vòng quay Random bên cạnh -->
+        <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+
+            <!-- Cột trái: Danh sách file (7 cột) -->
+            <div class="lg:col-span-7 glass-card rounded-3xl p-6">
+                <div class="flex justify-between items-center mb-4">
+                    <h2 class="text-xl font-bold text-pink-600">Những lời cảm ơn và xin lỗi</h2>
+                    <span id="fileCount" class="text-xs font-bold bg-blue-100 text-blue-600 px-3 py-1 rounded-full">0 lời nhắn</span>
+                </div>
+                <div id="mediaList" class="space-y-4 max-h-[600px] overflow-y-auto pr-2">
+                    <p class="text-center text-slate-400 py-10">Chưa có lời nhắn nào. Hãy là người đầu tiên gửi tặng cô nhé!</p>
+                </div>
             </div>
 
             <!-- Cột phải: Vòng quay Random (5 cột) -->
@@ -270,7 +378,7 @@
 
     <script>
         // ============================================================
-        // CẤU HÌNH SUPABASE & 2 ẢNH KỶ NIỆM KHÓA CỐ ĐỊNH
+        // CẤU HÌNH SUPABASE
         // ============================================================
         const SUPABASE_REST_URL = "https://sfwfwwyiylxdmhenfszu.supabase.co/rest/v1";
         const SUPABASE_PROJECT_URL = "https://sfwfwwyiylxdmhenfszu.supabase.co";
@@ -278,51 +386,21 @@
         const STORAGE_BUCKET = "flowers-media";
         const ADMIN_PASS = "12b32527";
 
-        const LOCKED_HERO_IMAGES = {
-            1: {
-                local: "./anh1.jpg",
-                storageCandidates: [
-                    `${SUPABASE_PROJECT_URL}/storage/v1/object/public/${STORAGE_BUCKET}/hero-images/anh1.jpg`,
-                    `${SUPABASE_PROJECT_URL}/storage/v1/object/public/${STORAGE_BUCKET}/hero-images/1.jpg`
-                ],
-                fallback: "https://images.unsplash.com/photo-1490750967868-88aa4486c946?auto=format&fit=crop&w=800&q=80"
-            },
-            2: {
-                local: "./anh2.jpg",
-                storageCandidates: [
-                    `${SUPABASE_PROJECT_URL}/storage/v1/object/public/${STORAGE_BUCKET}/hero-images/anh2.jpg`,
-                    `${SUPABASE_PROJECT_URL}/storage/v1/object/public/${STORAGE_BUCKET}/hero-images/2.jpg`
-                ],
-                fallback: "https://images.unsplash.com/photo-1526047932273-341f2a7631f9?auto=format&fit=crop&w=800&q=80"
-            }
-        };
-
         let isAdmin = false;
         let allItems = [];
         let playedIds = JSON.parse(localStorage.getItem("playedIds_12b3")) || [];
         let currentRotation = 0;
         let isSpinning = false;
 
+        let imageCropState = {
+            1: { scale: 100, posX: 0, posY: 0, imageUrl: null, storagePath: null },
+            2: { scale: 100, posX: 0, posY: 0, imageUrl: null, storagePath: null }
+        };
+
         let letterData = {
             title: "Gửi cô Ngọc Anh thương mến,",
             body: "Cảm ơn cô đã luôn đồng hành, kiên nhẫn và yêu thương tập thể 12B3.\nHãy cùng bấm quay để lắng nghe một lời nhắn bất ngờ từ những chú ong đáng yêu của 12B3 nhé!"
         };
-
-        function handleHeroImageError(imgEl, slotIndex) {
-            const cfg = LOCKED_HERO_IMAGES[slotIndex];
-            if (!cfg) return;
-            const step = Number(imgEl.dataset.fallbackStep || "0");
-            if (step === 0 && cfg.storageCandidates && cfg.storageCandidates[0]) {
-                imgEl.dataset.fallbackStep = "1";
-                imgEl.src = cfg.storageCandidates[0];
-            } else if (step === 1 && cfg.storageCandidates && cfg.storageCandidates[1]) {
-                imgEl.dataset.fallbackStep = "2";
-                imgEl.src = cfg.storageCandidates[1];
-            } else if (imgEl.src !== cfg.fallback) {
-                imgEl.dataset.fallbackStep = "done";
-                imgEl.src = cfg.fallback;
-            }
-        }
 
         // ============================================================
         // HELPER GỌI SUPABASE REST API & STORAGE
@@ -435,6 +513,7 @@
             try {
                 await Promise.all([
                     loadLetterContent(),
+                    loadAdminImages(),
                     loadMediaList()
                 ]);
             } catch (err) {
@@ -444,7 +523,7 @@
         });
 
         // ============================================================
-        // PHÂN QUYỀN ADMIN (2 ẢNH ĐẦU TRANG ĐÃ KHÓA CỐ ĐỊNH)
+        // PHÂN QUYỀN ADMIN & CANH CHỈNH KHUNG 2 TẤM ẢNH
         // ============================================================
         function toggleAdminModal() {
             if (isAdmin) {
@@ -473,18 +552,153 @@
         function updateAdminUI() {
             const adminBtn = document.getElementById("adminBtn");
             const adminBadge = document.getElementById("adminBadge");
+            const imgStatusText = document.getElementById("imageStatusText");
             const overlays = document.querySelectorAll(".admin-only");
 
             if (isAdmin) {
                 adminBtn.textContent = "Đăng xuất Admin";
                 adminBadge.classList.remove("hidden");
+                imgStatusText.textContent = "Đổi ảnh và dùng thanh trượt Thu phóng / Trái-Phải / Lên-Xuống để canh khung";
                 overlays.forEach(el => el.classList.remove("hidden"));
             } else {
                 adminBtn.textContent = "Đăng nhập Admin";
                 adminBadge.classList.add("hidden");
+                imgStatusText.textContent = "Đăng nhập Admin để thay đổi và canh chỉnh 2 bức ảnh";
                 overlays.forEach(el => el.classList.add("hidden"));
             }
             renderMediaList();
+        }
+
+        function applyCropToDOM(imgNum) {
+            const state = imageCropState[imgNum];
+            const imgEl = document.getElementById(`heroImg${imgNum}`);
+            const zoomSlider = document.getElementById(`zoomSlider${imgNum}`);
+            const panXSlider = document.getElementById(`panXSlider${imgNum}`);
+            const panYSlider = document.getElementById(`panYSlider${imgNum}`);
+            const zoomVal = document.getElementById(`zoomVal${imgNum}`);
+            const panXVal = document.getElementById(`panXVal${imgNum}`);
+            const panYVal = document.getElementById(`panYVal${imgNum}`);
+
+            if (zoomSlider) zoomSlider.value = state.scale;
+            if (panXSlider) panXSlider.value = state.posX;
+            if (panYSlider) panYSlider.value = state.posY;
+            if (zoomVal) zoomVal.textContent = `${state.scale}%`;
+            if (panXVal) panXVal.textContent = `${state.posX}%`;
+            if (panYVal) panYVal.textContent = `${state.posY}%`;
+
+            if (imgEl) {
+                const zoomFactor = state.scale / 100;
+                imgEl.style.transform = `translate(${state.posX}%, ${state.posY}%) scale(${zoomFactor})`;
+            }
+        }
+
+        async function persistImageState(imgNum) {
+            const state = imageCropState[imgNum];
+            const imgEl = document.getElementById(`heroImg${imgNum}`);
+            const currentUrl = state.imageUrl || (imgEl ? imgEl.src : null);
+            if (!currentUrl) return;
+
+            try {
+                await sbUpsert("hero_images", [{
+                    id: imgNum,
+                    image_url: currentUrl,
+                    storage_path: state.storagePath || null,
+                    scale: state.scale,
+                    pos_x: state.posX,
+                    pos_y: state.posY,
+                    updated_at: new Date().toISOString()
+                }], "id");
+            } catch (err) {
+                console.error("Lỗi lưu thông số khung ảnh lên Supabase:", err);
+            }
+        }
+
+        async function onCropSliderChange(imgNum) {
+            if (!isAdmin) return;
+            const scale = Number(document.getElementById(`zoomSlider${imgNum}`).value);
+            const posX = Number(document.getElementById(`panXSlider${imgNum}`).value);
+            const posY = Number(document.getElementById(`panYSlider${imgNum}`).value);
+
+            imageCropState[imgNum].scale = scale;
+            imageCropState[imgNum].posX = posX;
+            imageCropState[imgNum].posY = posY;
+
+            applyCropToDOM(imgNum);
+            await persistImageState(imgNum);
+        }
+
+        async function resetImageCrop(imgNum) {
+            if (!isAdmin) return;
+            imageCropState[imgNum].scale = 100;
+            imageCropState[imgNum].posX = 0;
+            imageCropState[imgNum].posY = 0;
+            applyCropToDOM(imgNum);
+            await persistImageState(imgNum);
+        }
+
+        async function updateAdminImage(event, imgNum) {
+            if (!isAdmin) {
+                alert("Vui lòng đăng nhập Admin trước khi đổi ảnh!");
+                return;
+            }
+            const inputEl = event.target;
+            const file = inputEl.files && inputEl.files[0];
+            if (!file) return;
+
+            if (!file.type.startsWith("image/")) {
+                alert("Vui lòng chọn đúng file hình ảnh!");
+                inputEl.value = "";
+                return;
+            }
+
+            try {
+                document.getElementById("imageStatusText").textContent = `Đang tải ảnh ${imgNum} lên Supabase...`;
+                const oldPath = imageCropState[imgNum].storagePath;
+                const uploaded = await uploadToStorage("hero-images", file);
+
+                imageCropState[imgNum] = {
+                    scale: 100,
+                    posX: 0,
+                    posY: 0,
+                    imageUrl: uploaded.publicUrl,
+                    storagePath: uploaded.storagePath
+                };
+
+                await persistImageState(imgNum);
+                if (oldPath) {
+                    await removeFromStorage(oldPath);
+                }
+
+                document.getElementById(`heroImg${imgNum}`).src = uploaded.publicUrl;
+                applyCropToDOM(imgNum);
+                document.getElementById("imageStatusText").textContent = `Đã lưu ảnh ${imgNum} lên Supabase! Bạn có thể canh chỉnh khung bên dưới.`;
+            } catch (err) {
+                console.error("Lỗi lưu ảnh:", err);
+                alert("Không thể lưu ảnh: " + err.message);
+                document.getElementById("imageStatusText").textContent = "Lưu ảnh thất bại.";
+            } finally {
+                inputEl.value = "";
+            }
+        }
+
+        async function loadAdminImages() {
+            const rows = await sbSelect("hero_images", "?select=*&order=id.asc");
+            rows.forEach(item => {
+                if (item && (item.id === 1 || item.id === 2)) {
+                    imageCropState[item.id] = {
+                        scale: typeof item.scale === "number" ? item.scale : 100,
+                        posX: typeof item.pos_x === "number" ? item.pos_x : 0,
+                        posY: typeof item.pos_y === "number" ? item.pos_y : 0,
+                        imageUrl: item.image_url || null,
+                        storagePath: item.storage_path || null
+                    };
+                    if (item.image_url) {
+                        const imgEl = document.getElementById(`heroImg${item.id}`);
+                        if (imgEl) imgEl.src = item.image_url;
+                    }
+                    applyCropToDOM(item.id);
+                }
+            });
         }
 
         // ============================================================
