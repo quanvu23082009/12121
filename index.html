@@ -133,11 +133,12 @@
     <main class="max-w-7xl mx-auto px-4 mt-8 space-y-10">
 
         <!-- Khu vực 2 tấm ảnh kỷ niệm đã khóa cố định -->
+        <!-- Khu vực 2 tấm ảnh kỷ niệm đã khóa cố định -->
         <section class="glass-card rounded-3xl p-6">
             <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
                 <div>
                     <h2 class="text-lg font-bold text-blue-600">Khoảnh khắc kỷ niệm</h2>
-                    <p id="imageStatusText" class="text-xs text-slate-400">2 bức ảnh kỷ niệm của lớp đã được khóa cố định trên trang</p>
+                    <p id="heroImgHint" class="text-xs text-slate-400">2 bức ảnh kỷ niệm của lớp đã được khóa cố định trên trang</p>
                 </div>
                 <span id="adminBadge" class="hidden text-xs bg-pink-100 text-pink-600 px-3 py-1 rounded-full font-bold">
                     Chế độ Admin: Đã bật
@@ -149,7 +150,7 @@
                 <div class="relative rounded-2xl overflow-hidden border-2 border-pink-200 aspect-video bg-pink-50 flex items-center justify-center">
                     <img
                         id="heroImg1"
-                        src="./c:\Users\Admin\Downloads\1797514025516_4642668720224969599_4642668720224969599_f103bf9f23f1eba648b175af7fcc8e7b.jpg"
+                        src="c:\Users\DELL\Downloads\cd2f9b7b-80f3-4577-8316-5044b0ee21e9.jpg"
                         alt="Tập thể lớp 12B3 kỷ niệm"
                         class="locked-img"
                         onerror="handleHeroImageError(this, 1)"
@@ -160,7 +161,7 @@
                 <div class="relative rounded-2xl overflow-hidden border-2 border-blue-200 aspect-video bg-blue-50 flex items-center justify-center">
                     <img
                         id="heroImg2"
-                        src="./c:\Users\Admin\Downloads\1797493760618_4642668720224969599_4642668720224969599_f43732fca0138f21b9cef9c9eca47532.jpg"
+                        src="c:\Users\DELL\Downloads\97e2429a-57dd-462a-935d-5f4b0523ac2a.jpg"
                         alt="Tập thể lớp tại Trường THPT Bảo Lộc"
                         class="locked-img"
                         onerror="handleHeroImageError(this, 2)"
@@ -169,6 +170,32 @@
             </div>
         </section>
 
+        <!-- Form thêm file âm thanh / video -->
+        <section class="glass-card rounded-3xl p-6 md:p-8">
+            <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
+                <h2 class="text-xl font-bold gradient-text">Gửi lời nhắn đến cô</h2>
+                <span id="uploadFeedback" class="text-xs font-semibold text-blue-500"></span>
+            </div>
+            <form id="uploadForm" class="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                <div>
+                    <label class="block text-sm font-semibold text-pink-600 mb-1">Tên của bạn</label>
+                    <input type="text" id="senderName" required placeholder="Ví dụ: Minh Anh 12B3" class="w-full px-4 py-2.5 rounded-xl border border-pink-200 focus:outline-none focus:ring-2 focus:ring-blue-300 bg-white/80">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-blue-600 mb-1">Thông điệp</label>
+                    <input type="text" id="senderMsg" required placeholder="Lời cảm ơn hoặc xin lỗi gửi cô..." class="w-full px-4 py-2.5 rounded-xl border border-blue-200 focus:outline-none focus:ring-2 focus:ring-pink-300 bg-white/80">
+                </div>
+                <div>
+                    <label class="block text-sm font-semibold text-slate-600 mb-1">File âm thanh hoặc video</label>
+                    <input type="file" id="mediaFile" accept="audio/*,video/*" required class="w-full text-sm text-slate-500 file:mr-3 file:py-2 file:px-4 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-pink-100 file:text-pink-700 hover:file:bg-pink-200 cursor-pointer">
+                </div>
+                <div class="md:col-span-3 flex justify-end mt-2">
+                    <button id="saveMessageBtn" type="submit" class="btn-gradient text-white font-bold px-8 py-2.5 rounded-full shadow-md">
+                        Lưu lời nhắn
+                    </button>
+                </div>
+            </form>
+        </section>
         <!-- Form thêm file âm thanh / video -->
         <section class="glass-card rounded-3xl p-6 md:p-8">
             <div class="flex flex-wrap justify-between items-center gap-2 mb-4">
